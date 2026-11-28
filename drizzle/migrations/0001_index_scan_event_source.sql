@@ -1,0 +1,1 @@
+CREATE INDEX scan_events_owner_source_idx ON public.scan_events (owner_id, source_id);

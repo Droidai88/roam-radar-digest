@@ -14,7 +14,235 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      monitor_sources: {
+        Row: {
+          cadence_days: number
+          category: string
+          created_at: string
+          id: string
+          language: string
+          last_scan_at: string | null
+          name: string
+          next_scan_at: string
+          owner_id: string
+          region: string
+          status: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          cadence_days?: number
+          category?: string
+          created_at?: string
+          id?: string
+          language?: string
+          last_scan_at?: string | null
+          name: string
+          next_scan_at?: string
+          owner_id: string
+          region?: string
+          status?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          cadence_days?: number
+          category?: string
+          created_at?: string
+          id?: string
+          language?: string
+          last_scan_at?: string | null
+          name?: string
+          next_scan_at?: string
+          owner_id?: string
+          region?: string
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      monitored_pages: {
+        Row: {
+          content_hash: string
+          excerpt: string
+          first_seen_at: string
+          id: string
+          language: string
+          last_seen_at: string
+          owner_id: string
+          published_at: string | null
+          source_id: string
+          theme: string
+          title: string
+          url: string
+        }
+        Insert: {
+          content_hash?: string
+          excerpt?: string
+          first_seen_at?: string
+          id?: string
+          language?: string
+          last_seen_at?: string
+          owner_id: string
+          published_at?: string | null
+          source_id: string
+          theme?: string
+          title?: string
+          url: string
+        }
+        Update: {
+          content_hash?: string
+          excerpt?: string
+          first_seen_at?: string
+          id?: string
+          language?: string
+          last_seen_at?: string
+          owner_id?: string
+          published_at?: string | null
+          source_id?: string
+          theme?: string
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitored_pages_owner_id_source_id_fkey"
+            columns: ["owner_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_sources"
+            referencedColumns: ["owner_id", "id"]
+          },
+        ]
+      }
+      pitch_briefs: {
+        Row: {
+          angle: string
+          brief: string
+          created_at: string
+          destination: string
+          id: string
+          owner_id: string
+          theme: string
+          title: string
+        }
+        Insert: {
+          angle?: string
+          brief?: string
+          created_at?: string
+          destination?: string
+          id?: string
+          owner_id: string
+          theme?: string
+          title: string
+        }
+        Update: {
+          angle?: string
+          brief?: string
+          created_at?: string
+          destination?: string
+          id?: string
+          owner_id?: string
+          theme?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      scan_events: {
+        Row: {
+          change_summary: string
+          event_type: string
+          id: string
+          is_read: boolean
+          language: string
+          occurred_at: string
+          owner_id: string
+          page_url: string
+          published_at: string | null
+          source_id: string
+          theme: string
+          title: string
+        }
+        Insert: {
+          change_summary?: string
+          event_type: string
+          id?: string
+          is_read?: boolean
+          language?: string
+          occurred_at?: string
+          owner_id: string
+          page_url: string
+          published_at?: string | null
+          source_id: string
+          theme?: string
+          title?: string
+        }
+        Update: {
+          change_summary?: string
+          event_type?: string
+          id?: string
+          is_read?: boolean
+          language?: string
+          occurred_at?: string
+          owner_id?: string
+          page_url?: string
+          published_at?: string | null
+          source_id?: string
+          theme?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scan_events_owner_id_source_id_fkey"
+            columns: ["owner_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "monitor_sources"
+            referencedColumns: ["owner_id", "id"]
+          },
+        ]
+      }
+      scout_candidates: {
+        Row: {
+          category: string
+          description: string
+          discovered_at: string
+          id: string
+          language: string
+          name: string
+          owner_id: string
+          rationale: string
+          region: string
+          status: string
+          url: string
+        }
+        Insert: {
+          category?: string
+          description?: string
+          discovered_at?: string
+          id?: string
+          language?: string
+          name: string
+          owner_id: string
+          rationale?: string
+          region?: string
+          status?: string
+          url: string
+        }
+        Update: {
+          category?: string
+          description?: string
+          discovered_at?: string
+          id?: string
+          language?: string
+          name?: string
+          owner_id?: string
+          rationale?: string
+          region?: string
+          status?: string
+          url?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
