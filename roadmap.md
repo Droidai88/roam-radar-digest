@@ -1,0 +1,4 @@
+- [ ] Build the editorial monitoring workspace at `/` with six-language interface and sample sources.
+- [ ] Add private Cloud persistence, source cadences, on-demand scans, and due-source background checks.
+- [ ] Connect Firecrawl for page mapping, diffs, and multilingual source discovery; add editorial intelligence views.
+- [ ] Verify primary workflows, narrow layouts, tests, and current preview diagnostics; commit the finished changes.
