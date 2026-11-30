@@ -8,11 +8,12 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { WorkspaceAuthContext, type WorkspaceAuthState } from "@/lib/workspace-auth-context";
 
 function NotFoundComponent() {
   return (
@@ -126,23 +127,43 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const [auth, setAuth] = useState<WorkspaceAuthState>({ ready: false, user: null });
 
   useEffect(() => {
+    let active = true;
+    let authChanged = false;
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      authChanged = true;
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+      void supabase.auth.getUser().then(({ data, error }) => {
+        if (active) setAuth({ ready: true, user: error ? null : data.user });
+      }).catch(() => {
+        if (active) setAuth({ ready: true, user: null });
+      });
     });
 
-    return () => subscription.unsubscribe();
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (active && !authChanged) setAuth({ ready: true, user: error ? null : data.user });
+    }).catch(() => {
+      if (active && !authChanged) setAuth({ ready: true, user: null });
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <WorkspaceAuthContext.Provider value={auth}>
+        <Outlet />
+      </WorkspaceAuthContext.Provider>
     </QueryClientProvider>
   );
 }

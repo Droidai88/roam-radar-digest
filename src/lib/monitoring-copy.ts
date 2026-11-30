@@ -135,3 +135,59 @@ export function t(locale: Locale, key: CopyKey): string {
 export function topicLabel(locale: Locale, topic: Topic): string {
   return t(locale, topic);
 }
+
+const englishExtensions = {
+  signInEyebrow: "A PRIVATE EDITORIAL DESK",
+  selectLanguage: "Interface language",
+  privateAccessNote: "Your saved sources and research stay private to this account.",
+  sampleOnlyNote: "Illustrative sample data · not a live scan",
+  manualChecks: "Checks run when you ask. No unattended schedule is active yet.",
+  nothingDue: "No active sources are due for a check right now.",
+  searchingMarkets: "Listening across six language markets…",
+  marketSearchNote: "Searches travel, hospitality, wellbeing and shopping publications in six languages.",
+  recentSignals: "RECENT SIGNALS",
+  editorialSample: "EDITORIAL SAMPLE",
+  liveWorkspace: "YOUR PRIVATE DESK",
+  noLiveCoverage: "Coverage scores below are an editorial sample, not measured competitor data.",
+  noLiveBrands: "Brand mentions are illustrative until source scans produce real signals.",
+  noLiveSeasonal: "Seasonal timing shown here is a sample reading of the market.",
+  sampleList: "A reading list to begin with",
+  sourceAdded: "Source added to your private list.",
+  cadenceSaved: "Check interval updated.",
+  sourcePaused: "Source paused.",
+  sourceResumed: "Source resumed.",
+  candidateAdded: "Candidate added to your source list.",
+  candidateDismissed: "Candidate dismissed.",
+  pitchSaved: "Brief saved to your private desk.",
+  pitchSubjectRequired: "Add a destination or subject first.",
+  liveSignals: "LIVE SIGNALS",
+  allTopics: "All themes",
+  close: "Close",
+  followSample: "Add sample source",
+  sampleSource: "SAMPLE SOURCE",
+} as const;
+
+type ExtensionKey = keyof typeof englishExtensions;
+
+const extendedTranslations: Record<Locale, Record<ExtensionKey, string>> = {
+  en: englishExtensions,
+  fr: {
+    signInEyebrow: "UN ESPACE ÉDITORIAL PRIVÉ", selectLanguage: "Langue de l’interface", privateAccessNote: "Vos sources et recherches restent privées à ce compte.", sampleOnlyNote: "Données d’exemple · aucune analyse en direct", manualChecks: "Les vérifications sont lancées à votre demande. Aucune programmation automatique n’est active.", nothingDue: "Aucune source active n’est à vérifier pour le moment.", searchingMarkets: "Écoute des marchés dans six langues…", marketSearchNote: "Recherche de publications voyage, hospitalité, bien-être et shopping en six langues.", recentSignals: "SIGNAUX RÉCENTS", editorialSample: "EXEMPLE ÉDITORIAL", liveWorkspace: "VOTRE ESPACE PRIVÉ", noLiveCoverage: "Les scores ci-dessous sont un exemple éditorial, pas une mesure de la concurrence.", noLiveBrands: "Les mentions de marques sont indicatives jusqu’aux premières analyses réelles.", noLiveSeasonal: "Le calendrier saisonnier est une lecture d’exemple du marché.", sampleList: "Une première liste de lecture", sourceAdded: "Source ajoutée à votre espace privé.", cadenceSaved: "Fréquence de contrôle mise à jour.", sourcePaused: "Source mise en pause.", sourceResumed: "Source relancée.", candidateAdded: "Source ajoutée à votre répertoire.", candidateDismissed: "Source écartée.", pitchSaved: "Brief enregistré dans votre espace privé.", pitchSubjectRequired: "Ajoutez d’abord une destination ou un sujet.", liveSignals: "SIGNAUX EN DIRECT", allTopics: "Tous les thèmes", close: "Fermer", followSample: "Ajouter l’exemple", sampleSource: "SOURCE EXEMPLE",
+  },
+  es: {
+    signInEyebrow: "UN ESPACIO EDITORIAL PRIVADO", selectLanguage: "Idioma de la interfaz", privateAccessNote: "Tus fuentes e investigaciones guardadas son privadas para esta cuenta.", sampleOnlyNote: "Datos de muestra · no es una revisión en directo", manualChecks: "Las revisiones se ejecutan cuando las solicitas. Aún no hay una programación automática.", nothingDue: "No hay fuentes activas pendientes de revisión.", searchingMarkets: "Explorando mercados en seis idiomas…", marketSearchNote: "Busca publicaciones de viajes, hospitalidad, bienestar y compras en seis idiomas.", recentSignals: "SEÑALES RECIENTES", editorialSample: "MUESTRA EDITORIAL", liveWorkspace: "TU ESPACIO PRIVADO", noLiveCoverage: "Las puntuaciones son una muestra editorial, no una medición de la competencia.", noLiveBrands: "Las menciones de marcas son ilustrativas hasta obtener señales reales.", noLiveSeasonal: "El calendario estacional es una lectura de muestra del mercado.", sampleList: "Una lista inicial de lectura", sourceAdded: "Fuente añadida a tu lista privada.", cadenceSaved: "Frecuencia de revisión actualizada.", sourcePaused: "Fuente pausada.", sourceResumed: "Fuente reanudada.", candidateAdded: "Candidata añadida a tus fuentes.", candidateDismissed: "Candidata descartada.", pitchSaved: "Brief guardado en tu espacio privado.", pitchSubjectRequired: "Añade primero un destino o tema.", liveSignals: "SEÑALES EN DIRECTO", allTopics: "Todos los temas", close: "Cerrar", followSample: "Añadir muestra", sampleSource: "FUENTE DE MUESTRA",
+  },
+  it: {
+    signInEyebrow: "UNO SPAZIO EDITORIALE PRIVATO", selectLanguage: "Lingua dell’interfaccia", privateAccessNote: "Le fonti e le ricerche salvate restano private per questo account.", sampleOnlyNote: "Dati di esempio · nessuna scansione in tempo reale", manualChecks: "I controlli partono su richiesta. Non è ancora attiva una programmazione automatica.", nothingDue: "Nessuna fonte attiva è da controllare ora.", searchingMarkets: "Ricerca nei mercati in sei lingue…", marketSearchNote: "Cerca pubblicazioni su viaggi, ospitalità, benessere e shopping in sei lingue.", recentSignals: "SEGNALI RECENTI", editorialSample: "ESEMPIO EDITORIALE", liveWorkspace: "IL TUO SPAZIO PRIVATO", noLiveCoverage: "I punteggi sono un esempio editoriale, non una misurazione dei concorrenti.", noLiveBrands: "Le menzioni dei brand sono indicative fino alle prime scansioni reali.", noLiveSeasonal: "Il calendario stagionale è una lettura d’esempio del mercato.", sampleList: "Una prima lista di lettura", sourceAdded: "Fonte aggiunta al tuo spazio privato.", cadenceSaved: "Frequenza di controllo aggiornata.", sourcePaused: "Fonte in pausa.", sourceResumed: "Fonte riattivata.", candidateAdded: "Candidata aggiunta alle fonti.", candidateDismissed: "Candidata ignorata.", pitchSaved: "Brief salvato nel tuo spazio privato.", pitchSubjectRequired: "Aggiungi prima una destinazione o un tema.", liveSignals: "SEGNALI IN DIRETTA", allTopics: "Tutti i temi", close: "Chiudi", followSample: "Aggiungi esempio", sampleSource: "FONTE DI ESEMPIO",
+  },
+  pt: {
+    signInEyebrow: "UM ESPAÇO EDITORIAL PRIVADO", selectLanguage: "Idioma da interface", privateAccessNote: "As suas fontes e pesquisas guardadas são privadas para esta conta.", sampleOnlyNote: "Dados de exemplo · não é uma análise em direto", manualChecks: "As verificações são executadas quando pede. Ainda não existe uma agenda automática.", nothingDue: "Não há fontes ativas a verificar neste momento.", searchingMarkets: "A explorar mercados em seis idiomas…", marketSearchNote: "Pesquisa publicações de viagens, hospitalidade, bem-estar e compras em seis idiomas.", recentSignals: "SINAIS RECENTES", editorialSample: "EXEMPLO EDITORIAL", liveWorkspace: "O SEU ESPAÇO PRIVADO", noLiveCoverage: "As pontuações são um exemplo editorial, não uma medição da concorrência.", noLiveBrands: "As menções de marcas são ilustrativas até existirem sinais reais.", noLiveSeasonal: "O calendário sazonal é uma leitura de exemplo do mercado.", sampleList: "Uma primeira lista de leitura", sourceAdded: "Fonte adicionada ao seu espaço privado.", cadenceSaved: "Frequência de verificação atualizada.", sourcePaused: "Fonte pausada.", sourceResumed: "Fonte retomada.", candidateAdded: "Candidata adicionada às fontes.", candidateDismissed: "Candidata descartada.", pitchSaved: "Brief guardado no seu espaço privado.", pitchSubjectRequired: "Adicione primeiro um destino ou tema.", liveSignals: "SINAIS EM DIRETO", allTopics: "Todos os temas", close: "Fechar", followSample: "Adicionar exemplo", sampleSource: "FONTE DE EXEMPLO",
+  },
+  de: {
+    signInEyebrow: "EIN PRIVATER REDAKTIONSBEREICH", selectLanguage: "Sprache der Oberfläche", privateAccessNote: "Gespeicherte Quellen und Recherchen bleiben für dieses Konto privat.", sampleOnlyNote: "Beispieldaten · kein Live-Scan", manualChecks: "Prüfungen starten auf Anfrage. Es ist noch kein automatischer Zeitplan aktiv.", nothingDue: "Aktuell ist keine aktive Quelle zur Prüfung fällig.", searchingMarkets: "Suche in sechs Sprachmärkten…", marketSearchNote: "Durchsucht Reise-, Hotel-, Wellbeing- und Shopping-Publikationen in sechs Sprachen.", recentSignals: "NEUE SIGNALE", editorialSample: "REDAKTIONELLES BEISPIEL", liveWorkspace: "DEIN PRIVATER BEREICH", noLiveCoverage: "Die Werte sind ein redaktionelles Beispiel, keine gemessenen Wettbewerbsdaten.", noLiveBrands: "Markennennungen sind beispielhaft, bis echte Scan-Signale vorliegen.", noLiveSeasonal: "Der Saisonkalender ist eine beispielhafte Marktbeobachtung.", sampleList: "Eine erste Leseliste", sourceAdded: "Quelle zum privaten Bereich hinzugefügt.", cadenceSaved: "Prüfintervall aktualisiert.", sourcePaused: "Quelle pausiert.", sourceResumed: "Quelle fortgesetzt.", candidateAdded: "Kandidat zu den Quellen hinzugefügt.", candidateDismissed: "Kandidat ausgeblendet.", pitchSaved: "Briefing im privaten Bereich gespeichert.", pitchSubjectRequired: "Gib zuerst ein Reiseziel oder Thema ein.", liveSignals: "LIVE-SIGNALE", allTopics: "Alle Themen", close: "Schließen", followSample: "Beispiel hinzufügen", sampleSource: "BEISPIELQUELLE",
+  },
+};
+
+export function tx(locale: Locale, key: ExtensionKey): string {
+  return extendedTranslations[locale][key];
+}
