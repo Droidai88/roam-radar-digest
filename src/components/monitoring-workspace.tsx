@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -38,6 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import type { Database } from "@/integrations/supabase/types";
 import { generateEditorialPitch, discoverSources, scanSource } from "@/lib/monitoring.functions";
 import { t, topicLabel, tx } from "@/lib/monitoring-copy";
@@ -227,11 +228,11 @@ function isPublicWebsite(value: string): boolean {
   }
 }
 
-function SourceStatus({ source, locale }: { source: MonitorSource; locale: Locale }) {
-  const label = source.status === "paused" ? t(locale, "paused") : t(locale, "active");
+function SourceStatus({ source, locale, scanning }: { source: MonitorSource; locale: Locale; scanning: boolean }) {
+  const label = scanning ? t(locale, "scanning") : source.status === "paused" ? t(locale, "paused") : t(locale, "active");
   return (
-    <span className={`inline-flex items-center gap-1.5 font-mono text-[11px] uppercase ${source.status === "paused" ? "text-muted-foreground" : "text-moss"}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${source.status === "paused" ? "bg-muted-foreground" : "bg-moss"}`} aria-hidden="true" />
+    <span className={`inline-flex items-center gap-1.5 font-mono text-[11px] uppercase ${scanning ? "text-primary" : source.status === "paused" ? "text-muted-foreground" : "text-moss"}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${scanning ? "animate-pulse bg-primary motion-reduce:animate-none" : source.status === "paused" ? "bg-muted-foreground" : "bg-moss"}`} aria-hidden="true" />
       {label}
     </span>
   );
@@ -267,7 +268,7 @@ function AuthScreen({ locale, onLocaleChange }: { locale: Locale; onLocaleChange
   const [message, setMessage] = useState("");
   const [emailSent, setEmailSent] = useState(false);
 
-  async function submitEmail(event: React.FormEvent<HTMLFormElement>) {
+  async function submitEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage("");
@@ -296,9 +297,7 @@ function AuthScreen({ locale, onLocaleChange }: { locale: Locale; onLocaleChange
     setBusy(true);
     setMessage("");
     try {
-      const result = await import("@/integrations/lovable").then(({ lovable }) =>
-        lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin }),
-      );
+      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
       if ("error" in result && result.error) throw result.error;
     } catch {
       setMessage(t(locale, "authError"));
@@ -325,8 +324,8 @@ function AuthScreen({ locale, onLocaleChange }: { locale: Locale; onLocaleChange
             <p className="mb-4 font-mono text-[11px] uppercase text-primary">{tx(locale, "signInEyebrow")}</p>
             <h1 className="max-w-lg font-serif text-5xl leading-[0.98] text-foreground sm:text-6xl">{t(locale, "authTitle")}</h1>
             <p className="mt-5 max-w-md text-sm leading-6 text-muted-foreground">{t(locale, "authLead")}</p>
-            <div className="relative mt-8 overflow-hidden rounded-sm">
-              <img src={madeiraImage} alt="Madeira’s terraced coast and ocean" className="aspect-[1.8/1] w-full object-cover" />
+        <div className="relative mt-8 overflow-hidden rounded-sm">
+              <img src={madeiraImage} alt={tx(locale, "madeiraAlt")} className="aspect-[1.8/1] w-full object-cover" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-panel-night/85 px-4 py-3 text-panel-night-foreground">
                 <div>
                   <p className="font-mono text-[10px] uppercase text-panel-night-foreground/70">{tx(locale, "sampleOnlyNote")}</p>
@@ -378,7 +377,7 @@ function AuthScreen({ locale, onLocaleChange }: { locale: Locale; onLocaleChange
                   </label>
                   {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
                   <Button type="submit" disabled={busy} className="h-11 w-full">
-                    {busy && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                  {busy && <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" />}
                     {mode === "signin" ? t(locale, "signIn") : t(locale, "signUp")}
                   </Button>
                 </form>
@@ -402,7 +401,7 @@ function LoadingScreen({ locale }: { locale: Locale }) {
   return (
     <main className="grid min-h-screen place-items-center bg-background px-6">
       <div role="status" className="flex items-center gap-3 text-sm text-muted-foreground">
-        <LoaderCircle className="h-4 w-4 animate-spin text-primary" />{t(locale, "authLead")}
+        <LoaderCircle className="h-4 w-4 animate-spin text-primary motion-reduce:animate-none" />{t(locale, "authLead")}
       </div>
     </main>
   );
@@ -433,7 +432,7 @@ function EventList({ events, locale, sample }: { events: ScanEvent[]; locale: Lo
             <Input aria-label={t(locale, "allDispatches")} placeholder={t(locale, "allDispatches")} value={search} onChange={(event) => setSearch(event.currentTarget.value)} className="h-9 pl-8 sm:w-44" />
           </div>
           <Select value={typeFilter} onValueChange={(value) => setTypeFilter(value as typeof typeFilter)}>
-            <SelectTrigger aria-label={t(locale, "allTypes")} className="w-[142px] bg-background"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label={t(locale, "allTypes")} className="w-[142px] bg-background"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t(locale, "allTypes")}</SelectItem>
               <SelectItem value="new_page">{t(locale, "newPage")}</SelectItem>
@@ -488,7 +487,6 @@ function EventList({ events, locale, sample }: { events: ScanEvent[]; locale: Lo
 function SourceList({
   sources,
   locale,
-  userId,
   onAddSample,
   onPause,
   onScan,
@@ -498,7 +496,6 @@ function SourceList({
 }: {
   sources: MonitorSource[];
   locale: Locale;
-  userId: string;
   onAddSample: (source: MonitorSource) => void;
   onPause: (source: MonitorSource) => void;
   onScan: (source: MonitorSource) => void;
@@ -541,7 +538,7 @@ function SourceList({
                 </p>
               </div>
               <div className="space-y-1.5">
-                {sample ? <span className="font-mono text-[10px] uppercase text-primary">{tx(locale, "sampleOnlyNote")}</span> : <SourceStatus source={source} locale={locale} />}
+                {sample ? <span className="font-mono text-[10px] uppercase text-primary">{tx(locale, "sampleOnlyNote")}</span> : <SourceStatus source={source} locale={locale} scanning={scanning} />}
                 <p className="font-mono text-[10px] text-muted-foreground">{t(locale, "lastChecked")}: {dateLabel(source.lastScanAt, locale)}</p>
                 <p className="font-mono text-[10px] text-muted-foreground">{t(locale, "nextCheck")}: {sample ? "—" : dateLabel(source.nextScanAt, locale)}</p>
               </div>
@@ -581,7 +578,6 @@ function SourceList({
         })}
       </div>
       <p className="mt-4 border-t border-border pt-4 text-xs leading-5 text-muted-foreground">{tx(locale, "manualChecks")}</p>
-      <span className="sr-only">{userId}</span>
     </section>
   );
 }
@@ -603,9 +599,7 @@ function MarketScout({
   searching: boolean;
   sourceCount: number;
 }) {
-  const dismissedSampleIds = useState<string[]>([]);
-  const samples = candidates.length > 0 ? [] : SAMPLE_CANDIDATES.filter((candidate) => !dismissedSampleIds[0].includes(candidate.id));
-  const list = [...candidates, ...samples];
+  const list = candidates;
   return (
     <section aria-labelledby="scout-heading">
       <div className="flex flex-col gap-5 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
@@ -765,7 +759,7 @@ function PitchAssistant({
   const [copied, setCopied] = useState(false);
   const generate = useServerFn(generateEditorialPitch);
 
-  async function createPitch(event: React.FormEvent<HTMLFormElement>) {
+  async function createPitch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (destination.trim().length < 2) { setMessage(tx(locale, "pitchSubjectRequired")); return; }
     setBusy(true);
@@ -876,7 +870,7 @@ function SourceDialog({
   const [error, setError] = useState("");
   useEffect(() => { if (open) { setDraft(initialDraft); setError(""); } }, [initialDraft, open]);
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = draft.name.trim();
     const url = draft.url.trim();
@@ -1102,14 +1096,14 @@ export function MonitoringWorkspace() {
 
   const sampleEvents = workspace.events.length === 0;
   const eventItems = sampleEvents ? SAMPLE_EVENTS : workspace.events;
-  const navigation: { id: Section; label: string; icon: React.ReactNode }[] = [
+  const navigation: { id: Section; label: string; icon: ReactNode }[] = [
     { id: "radar", label: t(locale, "radar"), icon: <Radar /> },
     { id: "sources", label: t(locale, "sources"), icon: <Globe2 /> },
     { id: "dispatches", label: t(locale, "dispatches"), icon: <BookOpen /> },
     { id: "scout", label: t(locale, "scout"), icon: <Search /> },
     { id: "intelligence", label: t(locale, "intelligence"), icon: <Activity /> },
   ];
-  const sourceDialogDraft = freshDraft(locale);
+  const sourceDialogDraft = useMemo(() => freshDraft(locale), [locale, draftKey]);
   const currentLabel = navigation.find((item) => item.id === section)?.label ?? t(locale, "radar");
 
   return (
@@ -1148,16 +1142,16 @@ export function MonitoringWorkspace() {
             <p className="flex items-center gap-2 font-mono text-[10px] uppercase text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{t(locale, "issue")}</p>
             <h1 className="mt-4 max-w-2xl font-serif text-5xl leading-[0.98] sm:text-6xl">{t(locale, "heroTitle")}</h1>
             <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">{t(locale, "heroLead")}</p>
-            <p className="mt-5 font-script text-3xl text-primary">An editor’s field note</p>
+            <p className="mt-5 font-script text-3xl text-primary">{tx(locale, "editorFieldNote")}</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button onClick={() => setSection("sources")}><Plus />{t(locale, "addSource")}</Button>
               <Button variant="outline" onClick={() => void runDueScans()} disabled={scanningId !== null}><Radar />{t(locale, "scanAll")}</Button>
             </div>
           </div>
           <figure className="relative overflow-hidden rounded-sm">
-            <img src={madeiraImage} alt="Madeira’s terraced coast and ocean" className="aspect-[1.8/1] w-full object-cover" />
+            <img src={madeiraImage} alt={tx(locale, "madeiraAlt")} className="aspect-[1.8/1] w-full object-cover" />
             <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-panel-night/85 px-4 py-3 text-panel-night-foreground">
-              <div><p className="font-mono text-[10px] uppercase text-panel-night-foreground/70">{tx(locale, "sampleOnlyNote")}</p><p className="mt-1 font-serif text-xl">Madeira · the Atlantic edge</p></div>
+              <div><p className="font-mono text-[10px] uppercase text-panel-night-foreground/70">{tx(locale, "sampleOnlyNote")}</p><p className="mt-1 font-serif text-xl">{tx(locale, "madeiraCaption")}</p></div>
               <MapPin className="mb-1 h-4 w-4 shrink-0" aria-hidden="true" />
             </figcaption>
           </figure>
@@ -1210,7 +1204,6 @@ export function MonitoringWorkspace() {
             <SourceList
               sources={workspace.sources}
               locale={locale}
-              userId={user.id}
               onAddSample={(source) => void addSampleSource(source)}
               onPause={(source) => void updateSourceStatus(source)}
               onScan={(source) => void runScan(source)}
