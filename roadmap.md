@@ -1,5 +1,5 @@
-- [ ] Build the editorial monitoring workspace at `/` with six-language interface and sample sources.
-- [ ] Add private, single-account sign-in (account identity only; no profile records) and Cloud storage for sources, schedules, scans, and reports.
-- [ ] Add source cadences, on-demand scans, and due-source background checks.
-- [ ] Connect Firecrawl for page mapping, diffs, and multilingual source discovery; add editorial intelligence views.
+- [x] Build the editorial monitoring workspace at `/` with six-language interface and clearly labeled sample sources.
+- [x] Add private sign-in (account identity only; no profile records) and owner-scoped Cloud storage for sources, scans, candidates, and briefs.
+- [x] Add per-source cadences, pause/resume, and on-demand scans; due-source checks remain user-triggered because no published schedule target is available.
+- [x] Connect Firecrawl for page mapping, content snapshots, page deltas, and multilingual source discovery; add editorial intelligence views.
 - [ ] Verify primary workflows, narrow layouts, tests, and current preview diagnostics; commit the finished changes.

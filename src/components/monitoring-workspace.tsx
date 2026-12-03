@@ -219,6 +219,13 @@ function freshDraft(locale: Locale): SourceDraft {
   };
 }
 
+function cadenceLabel(locale: Locale, cadence: CadenceDays): string {
+  if (cadence === 1) return t(locale, "daily");
+  if (cadence === 3) return t(locale, "every3");
+  if (cadence === 14) return t(locale, "every2Weeks");
+  return t(locale, "weekly");
+}
+
 function isPublicWebsite(value: string): boolean {
   try {
     const url = new URL(value);
@@ -247,7 +254,7 @@ function LanguageSelect({ locale, onChange }: { locale: Locale; onChange: (local
         if (nextLocale) onChange(nextLocale);
       }}
     >
-      <SelectTrigger aria-label={t(locale, "selectLanguage")} className="w-[118px] bg-background">
+      <SelectTrigger aria-label={tx(locale, "selectLanguage")} className="w-[118px] bg-background">
         <Globe2 className="mr-1 h-4 w-4 text-muted-foreground" aria-hidden="true" />
         <SelectValue />
       </SelectTrigger>
@@ -308,7 +315,7 @@ function AuthScreen({ locale, onLocaleChange }: { locale: Locale; onLocaleChange
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto grid min-h-screen max-w-[1440px] grid-cols-1 lg:grid-cols-[1.05fr_.95fr]">
-        <section className="flex flex-col justify-between px-5 py-6 sm:px-10 lg:px-14 lg:py-10">
+        <section className="order-2 flex flex-col justify-between px-5 py-6 sm:px-10 lg:order-1 lg:px-14 lg:py-10">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-full border border-primary text-primary"><Radar className="h-5 w-5" /></span>
@@ -342,7 +349,7 @@ function AuthScreen({ locale, onLocaleChange }: { locale: Locale; onLocaleChange
           </div>
         </section>
 
-        <section className="flex items-center border-t border-border bg-secondary/60 px-5 py-10 sm:px-10 lg:border-l lg:border-t-0 lg:px-14">
+        <section className="order-1 flex items-center border-t border-border bg-secondary/60 px-5 py-6 sm:px-10 lg:order-2 lg:border-l lg:border-t-0 lg:px-14 lg:py-10">
           <div className="mx-auto w-full max-w-md">
             <div className="mb-8 flex items-center justify-between gap-4">
               <div>
@@ -556,7 +563,7 @@ function SourceList({
                       <SelectItem value="14">{t(locale, "every2Weeks")}</SelectItem>
                     </SelectContent>
                   </Select>
-                ) : <span className="font-mono text-[10px] uppercase text-muted-foreground">{t(locale, "weekly")}</span>}
+                ) : <span className="font-mono text-[10px] uppercase text-muted-foreground">{cadenceLabel(locale, source.cadenceDays)}</span>}
               </div>
               <div className="flex flex-wrap items-center gap-1 lg:justify-end">
                 {sample ? (
@@ -569,7 +576,7 @@ function SourceList({
                     <Button variant="ghost" size="icon" title={source.status === "paused" ? t(locale, "resume") : t(locale, "pause")} aria-label={source.status === "paused" ? t(locale, "resume") : t(locale, "pause")} onClick={() => onPause(source)}>
                       {source.status === "paused" ? <Play /> : <Pause />}
                     </Button>
-                    <Button variant="ghost" size="icon" title={t(locale, "deleteSource")} aria-label={t(locale, "deleteSource")} onClick={() => onDelete(source)}><X /></Button>
+                    <Button variant="ghost" size="icon" title={tx(locale, "deleteSource")} aria-label={tx(locale, "deleteSource")} onClick={() => onDelete(source)}><X /></Button>
                   </>
                 )}
               </div>
@@ -1000,7 +1007,7 @@ export function MonitoringWorkspace() {
     if (!user || source.isSample) return;
     const { error } = await supabase.from("monitor_sources").delete().eq("id", source.id).eq("owner_id", user.id);
     if (error) { setNotice(t(locale, "scanError")); return; }
-    setNotice(t(locale, "cancel"));
+    setNotice(tx(locale, "sourceRemoved"));
     await refreshWorkspace();
   }
 
@@ -1180,7 +1187,7 @@ export function MonitoringWorkspace() {
                 <div className="mt-4 divide-y divide-panel-night-foreground/15">
                   {workspace.sources.filter((source) => source.status === "active").slice(0, 5).map((source) => (
                     <div key={source.id} className="flex items-center justify-between gap-3 py-3">
-                      <div className="min-w-0"><p className="truncate font-serif text-lg">{source.name}</p><p className="font-mono text-[10px] text-panel-night-foreground/65">{t(locale, "every3").replace("3", String(source.cadenceDays))}</p></div>
+                      <div className="min-w-0"><p className="truncate font-serif text-lg">{source.name}</p><p className="font-mono text-[10px] text-panel-night-foreground/65">{cadenceLabel(locale, source.cadenceDays)}</p></div>
                       <Button variant="ghost" size="icon" title={t(locale, "scanNow")} aria-label={`${t(locale, "scanNow")}: ${source.name}`} onClick={() => void runScan(source)} disabled={scanningId !== null} className="shrink-0 text-panel-night-foreground hover:text-primary">{scanningId === source.id ? <LoaderCircle className="animate-spin" /> : <Play />}</Button>
                     </div>
                   ))}
