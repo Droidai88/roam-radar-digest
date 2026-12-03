@@ -433,7 +433,6 @@ export const discoverSources = createServerFn({ method: "POST" })
           limit: 4,
           lang: locale,
           country: marketCountry(locale),
-          scrapeOptions: { formats: ["markdown"] },
         });
         return { locale, links: parseSearchResults(result) };
       }),

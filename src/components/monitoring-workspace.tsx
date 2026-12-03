@@ -1126,7 +1126,7 @@ export function MonitoringWorkspace() {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-              <span className="hidden max-w-40 truncate font-mono text-[10px] text-muted-foreground md:block">{user.email}</span>
+              <span className="hidden max-w-40 truncate font-mono text-[10px] uppercase text-muted-foreground md:block">{tx(locale, "privateAccount")}</span>
               <LanguageSelect locale={locale} onChange={setLocale} />
               <Button variant="ghost" size="icon" aria-label={t(locale, "signOut")} title={t(locale, "signOut")} onClick={() => void signOut()}><LogOut /></Button>
             </div>
