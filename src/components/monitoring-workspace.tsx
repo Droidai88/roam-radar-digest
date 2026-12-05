@@ -893,9 +893,9 @@ function SourceDialog({
           <DialogDescription>{t(locale, "sourceLibraryLead")}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-          <label htmlFor="source-name" className="space-y-2 text-sm sm:col-span-2"><span>{t(locale, "sourceName")}</span><Input id="source-name" value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.currentTarget.value }))} maxLength={140} required /></label>
-          <label htmlFor="source-url" className="space-y-2 text-sm sm:col-span-2"><span>{t(locale, "sourceUrl")}</span><Input id="source-url" type="url" placeholder="https://…" value={draft.url} onChange={(event) => setDraft((current) => ({ ...current, url: event.currentTarget.value }))} required /></label>
-          <label htmlFor="source-region" className="space-y-2 text-sm"><span>{t(locale, "sourceRegion")}</span><Input id="source-region" value={draft.region} onChange={(event) => setDraft((current) => ({ ...current, region: event.currentTarget.value }))} maxLength={120} /></label>
+          <label htmlFor="source-name" className="space-y-2 text-sm sm:col-span-2"><span>{t(locale, "sourceName")}</span><Input id="source-name" value={draft.name} onChange={(event) => { const name = event.currentTarget.value; setDraft((current) => ({ ...current, name })); }} maxLength={140} required /></label>
+          <label htmlFor="source-url" className="space-y-2 text-sm sm:col-span-2"><span>{t(locale, "sourceUrl")}</span><Input id="source-url" type="url" placeholder="https://…" value={draft.url} onChange={(event) => { const url = event.currentTarget.value; setDraft((current) => ({ ...current, url })); }} required /></label>
+          <label htmlFor="source-region" className="space-y-2 text-sm"><span>{t(locale, "sourceRegion")}</span><Input id="source-region" value={draft.region} onChange={(event) => { const region = event.currentTarget.value; setDraft((current) => ({ ...current, region })); }} maxLength={120} /></label>
           <label htmlFor="source-language" className="space-y-2 text-sm"><span>{t(locale, "sourceLanguage")}</span><Select value={draft.language} onValueChange={(value) => setDraft((current) => ({ ...current, language: SUPPORTED_LOCALES.find((item) => item === value) ?? current.language }))}><SelectTrigger id="source-language"><SelectValue /></SelectTrigger><SelectContent>{SUPPORTED_LOCALES.map((item) => <SelectItem key={item} value={item}>{LOCALE_META[item].nativeLabel}</SelectItem>)}</SelectContent></Select></label>
           <label htmlFor="source-category" className="space-y-2 text-sm"><span>{t(locale, "sourceTopic")}</span><Select value={draft.category} onValueChange={(value) => setDraft((current) => ({ ...current, category: TOPICS.find((item) => item === value) ?? current.category }))}><SelectTrigger id="source-category"><SelectValue /></SelectTrigger><SelectContent>{TOPICS.map((topic) => <SelectItem key={topic} value={topic}>{topicLabel(locale, topic)}</SelectItem>)}</SelectContent></Select></label>
           <label htmlFor="source-cadence" className="space-y-2 text-sm"><span>{t(locale, "sourceInterval")}</span><Select value={String(draft.cadenceDays)} onValueChange={(value) => setDraft((current) => ({ ...current, cadenceDays: CADENCE_DAYS.find((item) => String(item) === value) ?? current.cadenceDays }))}><SelectTrigger id="source-cadence"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="1">{t(locale, "daily")}</SelectItem><SelectItem value="3">{t(locale, "every3")}</SelectItem><SelectItem value="7">{t(locale, "weekly")}</SelectItem><SelectItem value="14">{t(locale, "every2Weeks")}</SelectItem></SelectContent></Select></label>
@@ -939,6 +939,7 @@ export function MonitoringWorkspace() {
     enabled: Boolean(user?.id),
     queryFn: () => user ? readWorkspace(user.id) : Promise.resolve(EMPTY_WORKSPACE),
   });
+  const sourceDialogDraft = useMemo(() => freshDraft(locale), [locale, draftKey]);
   const scan = useServerFn(scanSource);
   const scout = useServerFn(discoverSources);
   const workspace = workspaceQuery.data ?? EMPTY_WORKSPACE;
@@ -1110,7 +1111,6 @@ export function MonitoringWorkspace() {
     { id: "scout", label: t(locale, "scout"), icon: <Search /> },
     { id: "intelligence", label: t(locale, "intelligence"), icon: <Activity /> },
   ];
-  const sourceDialogDraft = useMemo(() => freshDraft(locale), [locale, draftKey]);
   const currentLabel = navigation.find((item) => item.id === section)?.label ?? t(locale, "radar");
 
   return (
