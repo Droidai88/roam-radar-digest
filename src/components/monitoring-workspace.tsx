@@ -623,7 +623,7 @@ function MarketScout({
       </div>
       <div className="mt-6 flex items-center justify-between gap-3">
         <h3 className="font-serif text-2xl">{t(locale, "candidates")}</h3>
-        <span className="font-mono text-[10px] uppercase text-muted-foreground">{list.length} · {SUPPORTED_LOCALES.length} {tx(locale, "selectLanguage")}</span>
+        <span className="font-mono text-[10px] uppercase text-muted-foreground">{list.length} · EN / FR / ES / IT / PT / DE</span>
       </div>
       {candidates.length === 0 && <p className="mt-2 font-mono text-[10px] uppercase text-primary">{tx(locale, "sampleOnlyNote")}</p>}
       <div className="divide-y divide-border">
@@ -756,7 +756,7 @@ function PitchAssistant({
   locale: Locale;
   userId: string;
   pitches: EditorialPitch[];
-  onSaved: () => void;
+  onSaved: () => Promise<void>;
 }) {
   const [destination, setDestination] = useState("");
   const [theme, setTheme] = useState<Topic>("destinations");
@@ -794,7 +794,7 @@ function PitchAssistant({
     if (error) { setMessage(t(locale, "pitchError")); return; }
     setMessage(tx(locale, "pitchSaved"));
     setDraft(null);
-    onSaved();
+    await onSaved();
   }
 
   async function copyPitch() {
@@ -1144,31 +1144,35 @@ export function MonitoringWorkspace() {
       <main className="mx-auto max-w-[1480px] px-4 pb-16 sm:px-7">
         {notice && <p role="status" className="mt-4 border-l-2 border-primary bg-secondary/70 px-4 py-3 text-sm">{notice}</p>}
 
-        <section className="grid gap-7 border-b border-border py-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-10">
-          <div>
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{t(locale, "issue")}</p>
-            <h1 className="mt-4 max-w-2xl font-serif text-5xl leading-[0.98] sm:text-6xl">{t(locale, "heroTitle")}</h1>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">{t(locale, "heroLead")}</p>
-            <p className="mt-5 font-script text-3xl text-primary">{tx(locale, "editorFieldNote")}</p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Button onClick={() => setSection("sources")}><Plus />{t(locale, "addSource")}</Button>
-              <Button variant="outline" onClick={() => void runDueScans()} disabled={scanningId !== null}><Radar />{t(locale, "scanAll")}</Button>
-            </div>
-          </div>
-          <figure className="relative overflow-hidden rounded-sm">
-            <img src={madeiraImage} alt={tx(locale, "madeiraAlt")} className="aspect-[1.8/1] w-full object-cover" />
-            <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-panel-night/85 px-4 py-3 text-panel-night-foreground">
-              <div><p className="font-mono text-[10px] uppercase text-panel-night-foreground/70">{tx(locale, "sampleOnlyNote")}</p><p className="mt-1 font-serif text-xl">{tx(locale, "madeiraCaption")}</p></div>
-              <MapPin className="mb-1 h-4 w-4 shrink-0" aria-hidden="true" />
-            </figcaption>
-          </figure>
-        </section>
+        {section === "radar" && (
+          <>
+            <section className="grid gap-7 border-b border-border py-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:py-10">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-[10px] uppercase text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />{t(locale, "issue")}</p>
+                <h1 className="mt-4 max-w-2xl font-serif text-5xl leading-[0.98] sm:text-6xl">{t(locale, "heroTitle")}</h1>
+                <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">{t(locale, "heroLead")}</p>
+                <p className="mt-5 font-script text-3xl text-primary">{tx(locale, "editorFieldNote")}</p>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Button onClick={() => setSection("sources")}><Plus />{t(locale, "addSource")}</Button>
+                  <Button variant="outline" onClick={() => void runDueScans()} disabled={scanningId !== null}><Radar />{t(locale, "scanAll")}</Button>
+                </div>
+              </div>
+              <figure className="relative overflow-hidden rounded-sm">
+                <img src={madeiraImage} alt={tx(locale, "madeiraAlt")} className="aspect-[1.8/1] w-full object-cover" />
+                <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-panel-night/85 px-4 py-3 text-panel-night-foreground">
+                  <div><p className="font-mono text-[10px] uppercase text-panel-night-foreground/70">{tx(locale, "sampleOnlyNote")}</p><p className="mt-1 font-serif text-xl">{tx(locale, "madeiraCaption")}</p></div>
+                  <MapPin className="mb-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                </figcaption>
+              </figure>
+            </section>
 
-        <section aria-label={t(locale, "trackedSources")} className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="py-4 sm:pr-6"><p className="font-mono text-[10px] uppercase text-muted-foreground">{t(locale, "trackedSources")}</p><p className="mt-1 font-serif text-3xl">{workspace.sources.length}</p></div>
-          <div className="py-4 sm:px-6"><p className="font-mono text-[10px] uppercase text-muted-foreground">{t(locale, "newSignals")}</p><p className="mt-1 font-serif text-3xl">{workspace.events.length}</p></div>
-          <div className="py-4 sm:pl-6"><p className="font-mono text-[10px] uppercase text-muted-foreground">{t(locale, "coverageGaps")}</p><p className="mt-1 font-serif text-3xl">{COVERAGE_MATRIX.length}</p></div>
-        </section>
+            <section aria-label={t(locale, "trackedSources")} className="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="py-4 sm:pr-6"><p className="font-mono text-[10px] uppercase text-muted-foreground">{t(locale, "trackedSources")}</p><p className="mt-1 font-serif text-3xl">{workspace.sources.length}</p></div>
+              <div className="py-4 sm:px-6"><p className="font-mono text-[10px] uppercase text-muted-foreground">{t(locale, "newSignals")}</p><p className="mt-1 font-serif text-3xl">{workspace.events.length}</p></div>
+              <div className="py-4 sm:pl-6"><p className="font-mono text-[10px] uppercase text-muted-foreground">{t(locale, "coverageGaps")}</p><p className="mt-1 font-serif text-3xl">{COVERAGE_MATRIX.length}</p></div>
+            </section>
+          </>
+        )}
 
         <div className="flex flex-col gap-4 border-b border-border py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-[10px] uppercase text-muted-foreground">{tx(locale, "liveWorkspace")} <span className="px-2 text-border">/</span>{currentLabel}</p>
@@ -1240,7 +1244,7 @@ export function MonitoringWorkspace() {
         {section === "intelligence" && (
           <div className="space-y-12 py-8">
             <Intelligence locale={locale} sources={workspace.sources} events={workspace.events} />
-            <PitchAssistant locale={locale} userId={user.id} pitches={workspace.pitches} onSaved={() => void refreshWorkspace()} />
+            <PitchAssistant locale={locale} userId={user.id} pitches={workspace.pitches} onSaved={refreshWorkspace} />
           </div>
         )}
       </main>
